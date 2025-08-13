@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart YouTube</title>
+<link rel="shortcut icon" href="https://www.youtube.com/s/desktop/8cab6c66/img/favicon.ico">
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: linear-gradient(-45deg, #ff4b2b, #ff416c, #1f4037, #99f2c8);
+        background-size: 400% 400%;
+        animation: gradientBG 12s ease infinite;
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+    }
+    @keyframes gradientBG {
+        0% {background-position: 0% 50%;}
+        50% {background-position: 100% 50%;}
+        100% {background-position: 0% 50%;}
+    }
+    .container {
+        background: rgba(0,0,0,0.3);
+        padding: 30px;
+        border-radius: 20px;
+        backdrop-filter: blur(10px);
+        text-align: center;
+        width: 90%;
+        max-width: 500px;
+        box-shadow: 0 0 20px rgba(0,0,0,0.2);
+        animation: fadeIn 1s ease;
+    }
+    @keyframes fadeIn {
+        from {opacity: 0; transform: scale(0.9);}
+        to {opacity: 1; transform: scale(1);}
+    }
+    h1 {
+        font-size: 2.3rem;
+        margin-bottom: 5px;
+    }
+    .tube {
+        color: #ff0000;
+        font-weight: bold;
+    }
+    .quote {
+        font-size: 0.9rem;
+        opacity: 0.8;
+        margin-bottom: 15px;
+        font-style: italic;
+    }
+    .clock {
+        font-size: 0.85rem;
+        margin-bottom: 15px;
+        opacity: 0.8;
+    }
+    input {
+        width: 80%;
+        padding: 12px;
+        border-radius: 50px;
+        border: none;
+        font-size: 1rem;
+        outline: none;
+        margin-bottom: 10px;
+    }
+    button {
+        padding: 10px 20px;
+        background: #ff0000;
+        border: none;
+        border-radius: 50px;
+        color: white;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: background 0.3s;
+    }
+    button:hover {
+        background: #cc0000;
+    }
+    .shortcuts span, .history span {
+        background: rgba(255,255,255,0.2);
+        padding: 5px 12px;
+        border-radius: 20px;
+        margin: 3px;
+        display: inline-block;
+        cursor: pointer;
+        transition: background 0.3s;
+        font-size: 0.85rem;
+    }
+    .shortcuts span:hover, .history span:hover {
+        background: rgba(255,255,255,0.35);
+    }
+    .shortcuts, .history {
+        margin-top: 10px;
+    }
+</style>
+</head>
+<body>
+<div class="container">
+    <h1>Smart You<span class="tube">Tube</span></h1>
+    <div class="clock" id="clock"></div>
+    <div class="quote" id="quote"></div>
+    <input type="text" id="searchInput" placeholder="Type here..." autofocus>
+    <br>
+    <button onclick="searchYouTube()">Search</button>
+    <div class="shortcuts">
+        <span onclick="quickSearch('Music')">Music</span>
+        <span onclick="quickSearch('Coding')">Coding</span>
+        <span onclick="quickSearch('News')">News</span>
+        <span onclick="quickSearch('Meditation')">Meditation</span>
+    </div>
+    <div class="history" id="history"></div>
+</div>
+
+<script>
+    // Quotes
+    const quotes = [
+        "Search with purpose, skip the noise.",
+        "One good video beats endless scrolling.",
+        "Stay curious, not distracted.",
+        "Focus brings results.",
+        "Mindful watching is smart watching."
+    ];
+    document.getElementById("quote").innerText = quotes[Math.floor(Math.random()*quotes.length)];
+
+    // Clock
+    function updateClock() {
+        let now = new Date();
+        document.getElementById("clock").innerText = now.toLocaleTimeString();
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Search Logic
+    function searchYouTube(queryOverride = null) {
+        let query = queryOverride || document.getElementById("searchInput").value.trim();
+        if(query) {
+            saveHistory(query);
+            let url = "https://www.youtube.com/results?search_query=" + encodeURIComponent(query);
+            window.location.href = url;
+        }
+    }
+    function quickSearch(term) {
+        document.getElementById("searchInput").value = term;
+        searchYouTube(term);
+    }
+
+    // History
+    function saveHistory(term) {
+        let history = JSON.parse(localStorage.getItem("ytSearchHistory")) || [];
+        if(!history.includes(term)) {
+            history.unshift(term);
+            if(history.length > 5) history.pop();
+            localStorage.setItem("ytSearchHistory", JSON.stringify(history));
+        }
+    }
+    function loadHistory() {
+        let history = JSON.parse(localStorage.getItem("ytSearchHistory")) || [];
+        let historyContainer = document.getElementById("history");
+        historyContainer.innerHTML = history.length ? "Recent searches: " : "";
+        history.forEach(item => {
+            let span = document.createElement("span");
+            span.textContent = item;
+            span.onclick = () => searchYouTube(item);
+            historyContainer.appendChild(span);
+        });
+    }
+
+    // Enter key support
+    document.getElementById("searchInput").addEventListener("keydown", function(e) {
+        if(e.key === "Enter") searchYouTube();
+    });
+
+    loadHistory();
+</script>
+</body>
+</html>
